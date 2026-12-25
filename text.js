@@ -5,7 +5,7 @@ const A = { en: 'Aki', de: 'Aki', ja: 'アキ' }, B = { en: 'Ben', de: 'Ben', ja
 const text = {
 en: {
   tag: 'One kind of gate is enough for everything.', kidsTag: 'Help Nando get his red nose to glow!',
-  undo: 'Undo', clear: 'Clear board', next: 'Next level', kids: 'For kids', level: 'Level', free: 'Free board', hint: 'Hint: ', add: 'Add a part:', check: 'Check', kidsCheck: 'Try it!',
+  undo: 'Undo', clear: 'Clear board', next: 'Next level', kids: 'With Nando', level: 'Level', free: 'Free board', hint: 'Hint: ', add: 'Add a part:', check: 'Check', kidsCheck: 'Try it!',
   cost: (n, p) => `${n} NAND${n === 1 ? '' : 's'}` + (p ? `. Smallest I know: ${p}` : ''), kidsCost: n => `${n} block${n === 1 ? '' : 's'}`,
   solved: (n, p) => `Solved with ${n} NAND${n === 1 ? '' : 's'}. ` + (n < p ? 'That is smaller than the best one I know!' : n === p ? 'That is the smallest one I know.' : `The smallest one I know has ${p}.`),
   kidsSolved: (n, p) => 'Hooray, Nando is happy! ' + (n <= p ? 'And nobody can do it with fewer blocks, as far as I know.' : `Can you also do it with ${p} blocks?`),
@@ -28,7 +28,7 @@ en: {
 },
 de: {
   tag: 'Eine Art von Gatter reicht für alles.', kidsTag: 'Hilf Nando, seine rote Nase zum Leuchten zu bringen!',
-  undo: 'Rückgängig', clear: 'Alles löschen', next: 'Nächstes Level', kids: 'Für Kinder', level: 'Level', free: 'Freies Brett', hint: 'Tipp: ', add: 'Bauteil hinzufügen:', check: 'Prüfen', kidsCheck: 'Ausprobieren!',
+  undo: 'Rückgängig', clear: 'Alles löschen', next: 'Nächstes Level', kids: 'Mit Nando', level: 'Level', free: 'Freies Brett', hint: 'Tipp: ', add: 'Bauteil hinzufügen:', check: 'Prüfen', kidsCheck: 'Ausprobieren!',
   cost: (n, p) => `${n} NAND${n === 1 ? '' : 's'}` + (p ? `. Kleinste Lösung, die ich kenne: ${p}` : ''), kidsCost: n => n === 1 ? '1 Baustein' : `${n} Bausteine`,
   solved: (n, p) => `Gelöst mit ${n} NAND${n === 1 ? '' : 's'}. ` + (n < p ? 'Das ist kleiner als die beste Lösung, die ich kenne!' : n === p ? 'Das ist die kleinste Lösung, die ich kenne.' : `Die kleinste, die ich kenne, hat ${p}.`),
   kidsSolved: (n, p) => 'Hurra, Nando freut sich! ' + (n <= p ? 'Und mit weniger Bausteinen geht es nicht, soweit ich weiß.' : `Schaffst du es auch mit ${p} Bausteinen?`),
@@ -50,7 +50,7 @@ de: {
 },
 ja: {
   tag: 'たった一種類のゲートで、何でも作れます。', kidsTag: 'ナンドくんの あかい はなを ひからせよう！',
-  undo: '元に戻す', clear: 'すべて消す', next: '次のレベル', kids: 'こども', level: 'レベル', free: '自由な基板', hint: 'ヒント：', add: '部品を追加：', check: 'チェック', kidsCheck: 'ためしてみよう！',
+  undo: '元に戻す', clear: 'すべて消す', next: '次のレベル', kids: 'ナンドくんと', level: 'レベル', free: '自由な基板', hint: 'ヒント：', add: '部品を追加：', check: 'チェック', kidsCheck: 'ためしてみよう！',
   cost: (n, p) => `NAND ${n}個` + (p ? `（私が知っている最小は${p}個）` : ''), kidsCost: n => `ブロック ${n}こ`,
   solved: (n, p) => `NAND ${n}個で正解です。` + (n < p ? '私が知っている最小より小さいです！' : n === p ? '私が知っている中で最小です。' : `私が知っている最小は${p}個です。`),
   kidsSolved: (n, p) => 'やったね！ナンドくんも よろこんでいるよ。' + (n <= p ? 'これより すくない ブロックでは、たぶん つくれないよ。' : `ブロック ${p}こでも できるかな？`),

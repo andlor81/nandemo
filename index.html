@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nandemo logic workshop</title>
-<meta name="claude:search" content="Nandemo is a logic gate workshop in the browser. A person starts with a single NAND gate, wires chips on a board, and builds NOT, AND, XOR, adders, a latch and a flip-flop in twelve levels. A kids mode tells each level as a small story about Nando, whose red nose glows. In English, German and Japanese. Every solved chip becomes a part for the next one. Blue page, white board, wires that glow red when on. Also: digital logic simulator, circuit puzzle game, build a computer from NAND.">
+<meta name="claude:search" content="Nandemo is a logic gate workshop in the browser. A person starts with a single NAND gate, wires chips on a board, and builds NOT, AND, XOR, adders, a latch and a flip-flop in twelve levels. Each level is a small story about Nando, a gate whose red nose glows, and a plain mode shows the same circuits with truth tables. In English, German and Japanese. Every solved chip becomes a part for the next one. Blue page, white board, wires that glow red when on. Also: digital logic simulator, circuit puzzle game, build a computer from NAND.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
@@ -78,7 +78,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}th{fo
 {
 const { Sim } = Nandemo, { levels, sandbox, check, bits, num } = NandemoLevels, { text, friend } = NandemoText, $ = id => document.getElementById(id), all = [...levels, sandbox], KEY = 'nandemo';
 const find = id => all.find(l => l.id === id) || levels[0], copy = x => JSON.parse(JSON.stringify(x)), empty = () => ({ parts: [], wires: [] });
-let st = { cur: 'not', drafts: {}, best: {}, lang: 'en', kids: false }, lv, cir, sim, inp, past = [], sel = null, hold = null, drag = null;
+let st = { cur: 'not', drafts: {}, best: {}, lang: 'en', kids: true }, lv, cir, sim, inp, past = [], sel = null, hold = null, drag = null;
 const kidsText = Object.fromEntries(Object.entries(text).map(([l, w]) => [l, { ...w, ...w.kidsUi }]));
 const t = () => (st.kids ? kidsText : text)[st.lang], inName = n => (st.kids && friend(lv.id, n, st.lang)) || (lv.ins[n] === 'in' ? t().input : lv.ins[n]), outName = n => lv.outs[n] === 'out' ? (st.kids ? '' : t().out) : lv.outs[n];
 const title = l => l === sandbox ? t().free : st.kids ? t().story[l.id][0] : l.name;
@@ -231,7 +231,7 @@ addEventListener('hashchange', () => { if (address()) speak(); });
 
 function start(data) {
   let d = data && data.st; if (!d) try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (d) { st = { cur: d.cur || 'not', drafts: d.drafts || {}, best: {}, lang: text[d.lang] ? d.lang : 'en', kids: !!d.kids }; // in order, so that a chip only ever contains chips that still work
+  if (d) { st = { cur: d.cur || 'not', drafts: d.drafts || {}, best: {}, lang: text[d.lang] ? d.lang : 'en', kids: d.kids ?? true }; // in order, so that a chip only ever contains chips that still work
     for (const l of levels) if (d.best?.[l.id]) { const c = clean(d.best[l.id].circuit, l), r = check(l, c, chip); if (r.ok) st.best[l.id] = { nands: r.nands, circuit: c }; } }
   if (!d || !text[d.lang]) st.lang = ['de', 'ja'].find(l => (navigator.language || '').startsWith(l)) || 'en';
   address(); speak();

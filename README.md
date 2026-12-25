@@ -8,11 +8,13 @@ You wire up twelve chips, from NOT to a flip-flop. Every chip you solve becomes 
 
 NOT · AND · OR · NOR · XOR · SELECT · HALF ADD · FULL ADD · ADD 4 · LATCH · FLIP-FLOP · BLINKER
 
-There is also a **kids' mode**, where every level is a little story about Nando, a NAND gate whose red nose glows when it's switched on. Everything is available in English, German and Japanese:
+Every level is a little story about **Nando**, a NAND gate whose red nose glows when it's switched on. If you prefer plain truth tables, switch off "With Nando" at the top. Both modes are available in English, German and Japanese:
 
-- [For kids](https://andlor81.github.io/nandemo/#kids-en)
-- [Für Kinder](https://andlor81.github.io/nandemo/#kids-de)
-- [こどもむけ](https://andlor81.github.io/nandemo/#kids-ja)
+| | With Nando | Plain |
+|---|---|---|
+| English | [open](https://andlor81.github.io/nandemo/#kids-en) | [open](https://andlor81.github.io/nandemo/#en) |
+| Deutsch | [öffnen](https://andlor81.github.io/nandemo/#kids-de) | [öffnen](https://andlor81.github.io/nandemo/#de) |
+| 日本語 | [ひらく](https://andlor81.github.io/nandemo/#kids-ja) | [開く](https://andlor81.github.io/nandemo/#ja) |
 
 Each level shows the smallest number of NANDs I know of. If you beat one, please open an issue!
 

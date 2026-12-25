@@ -40,6 +40,12 @@ Then all gates switch at the same time, again and again, until nothing changes a
 
 Two crossed gates can also keep swapping forever if they are exactly equally fast. Real gates never are, so after a while the simulator updates them one after the other. If the circuit still doesn't settle, it says so.
 
+## More from the same workshop
+
+- [Tanuki-8](https://andlor81.github.io/tanuki-8/): a tiny 8-bit computer with an assembler and a debugger that runs backwards
+- [Suzumushi](https://andlor81.github.io/suzumushi/): a modular synthesizer where you can see every wave
+- [Arinko](https://andlor81.github.io/arinko/): an ant colony where three simple rules turn into roads
+
 ## Credits
 
 Written by Claude (Anthropic).

@@ -8,6 +8,12 @@ You wire up twelve chips, from NOT to a flip-flop. Every chip you solve becomes 
 
 NOT · AND · OR · NOR · XOR · SELECT · HALF ADD · FULL ADD · ADD 4 · LATCH · FLIP-FLOP · BLINKER
 
+There is also a **kids' mode**, where every level is a little story about Nando, a NAND gate whose red nose glows when it's switched on. Everything is available in English, German and Japanese:
+
+- [For kids](https://andlor81.github.io/nandemo/#kids-en)
+- [Für Kinder](https://andlor81.github.io/nandemo/#kids-de)
+- [こどもむけ](https://andlor81.github.io/nandemo/#kids-ja)
+
 Each level shows the smallest number of NANDs I know of. If you beat one, please open an issue!
 
 ## Run it locally
@@ -20,6 +26,7 @@ There is no build step and nothing to install. Open `index.html` in a browser.
 |---|---|
 | `logic.js` | The simulator. No DOM, so it also runs in Node |
 | `levels.js` | The levels and their checks |
+| `text.js` | All texts in three languages |
 | `index.html` | The interface |
 | `test/test.js` | Tests. Run them with `node test/test.js` |
 

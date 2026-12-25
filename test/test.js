@@ -26,4 +26,10 @@ assert.deepEqual(new Sim({ parts: [{ id: 'x', type: 'pass' }], wires: [['x', 0, 
 
 // An empty board solves nothing. (Solutions are left out on purpose.)
 for (const l of levels) assert(!check(l, c([], []), none).ok, l.id);
+// Every language has the same texts, and none is empty.
+require('../text.js');
+const { text } = NandemoText, shape = (x, path = '') => typeof x === 'object' ? Object.keys(x).flatMap(k => shape(x[k], path + '.' + k)) : [path + ':' + typeof x];
+for (const l of ['de', 'ja']) assert.deepEqual(shape(text[l]).sort(), shape(text.en).sort(), l);
+const full = x => typeof x === 'object' ? Object.values(x).every(full) : typeof x !== 'string' || x.length > 0;
+for (const l in text) assert(full({ ...text[l], kidsUi: 0 }), l); for (const l of levels) assert(text.en.levels[l.id] && text.en.story[l.id], l.id);
 console.log('All tests passed');

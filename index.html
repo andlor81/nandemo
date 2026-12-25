@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Nandemo logic workshop</title>
-<meta name="claude:search" content="Nandemo is a logic gate workshop in the browser. A person starts with a single NAND gate, wires chips on a board, and builds NOT, AND, XOR, adders, a latch and a flip-flop in twelve levels. Every solved chip becomes a part for the next one, and the truth table updates live. Blue page, white board, wires that glow red when on. Also: digital logic simulator, circuit puzzle game, build a computer from NAND.">
+<meta name="claude:search" content="Nandemo is a logic gate workshop in the browser. A person starts with a single NAND gate, wires chips on a board, and builds NOT, AND, XOR, adders, a latch and a flip-flop in twelve levels. A kids mode tells each level as a small story about Nando, whose red nose glows. In English, German and Japanese. Every solved chip becomes a part for the next one. Blue page, white board, wires that glow red when on. Also: digital logic simulator, circuit puzzle game, build a computer from NAND.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link href="https://fonts.googleapis.com/css2?family=RocknRoll+One&family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
@@ -23,7 +23,9 @@ button{cursor:pointer}button.go{background:var(--act);border-color:var(--act);co
 <style>
 #top{padding-top:clamp(18px,2.4vw,30px)}
 #top header{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:14px}#top header img{width:48px;image-rendering:pixelated}
-#lv{flex:1 1 180px;max-width:300px}
+#lv{flex:1 1 180px;max-width:340px}#who{margin-left:auto}#kids[aria-pressed=true]{background:var(--hot);border-color:#fff;color:light-dark(#fff,#2c0410);font-weight:700}
+.kid .goal p{font-size:18px;line-height:1.6}.kid .goal b{font-size:24px}.kid .goal p+p{font-size:16px}.kid #res{font-size:18px}
+.kid td i{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid var(--off);vertical-align:middle}.kid td i.on{background:var(--hot);border-color:var(--hot)}
 .work{display:grid;gap:16px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:1020px){.work{grid-template-columns:minmax(0,1fr) 300px}}
 .bench{background:var(--panel);color:var(--ink);border-radius:14px;padding:12px}
@@ -40,17 +42,17 @@ button{cursor:pointer}button.go{background:var(--act);border-color:var(--act);co
 #pal{margin-top:12px}#pal span{font-size:15px;color:var(--soft)}#pal button{background:var(--act);color:var(--acton);border-color:var(--act);font-weight:700}
 #res{min-height:26px;margin-top:10px;font-weight:700}#res.bad{color:var(--hot)}
 .tab{background:var(--panel);color:var(--ink);border-radius:14px;padding:14px;align-self:start}.tab h3{margin:0 0 6px;font-size:17px}.tab p{font-size:14px;color:var(--soft);margin-bottom:8px}
-table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}th{font-weight:400;color:var(--soft);font-size:13px;padding:2px}td{padding:0;border-top:1px solid var(--line)}td button{width:100%;min-height:34px;border:0;border-radius:0;padding:0;background:none}tr.now td{background:var(--pink)}td.w{font-weight:700}td.no{color:var(--hot);font-weight:700}td.no::after{content:" ✕"}td.yes::after{content:" ✓"}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}th{font-weight:400;color:var(--soft);font-size:13px;padding:2px;white-space:nowrap}td{padding:0;border-top:1px solid var(--line)}td button{width:100%;min-height:34px;border:0;border-radius:0;padding:0;background:none}tr.now td{background:var(--pink)}td.w{font-weight:700}td.no{color:var(--hot);font-weight:700}td.no::after{content:" ✕"}td.yes::after{content:" ✓"}
 #sum{font:400 24px/1.3 "RocknRoll One",system-ui,sans-serif}
 </style>
 <section class="band" id="top">
-<header><img src="favicon.svg" alt=""><h1>Nandemo</h1><p>One kind of gate is enough for everything.</p></header>
-<div class="row"><select id="lv" aria-label="Level"></select><button id="undo">Undo</button><button id="wipe">Clear board</button><button class="go" id="next" hidden>Next level</button></div>
+<header><img src="favicon.svg" alt=""><h1>Nandemo</h1><p id="tag"></p><div class="row" id="who"><button id="kids" aria-pressed="false"></button><select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="ja">日本語</option></select></div></header>
+<div class="row"><select id="lv" aria-label="Level"></select><button id="undo"></button><button id="wipe"></button><button class="go" id="next" hidden></button></div>
 <div class="work"><div class="bench">
 <div class="goal"><b id="name"></b><p id="brief"></p><p id="hint"></p></div>
 <div id="wrap"><svg id="board" viewBox="0 0 1000 540" aria-label="Circuit board"></svg></div>
 <div class="row" id="pal"></div>
-<div class="row" style="margin-top:12px"><button class="go" id="check">Check</button><span id="cost"></span></div>
+<div class="row" style="margin-top:12px"><button class="go" id="check"></button><span id="cost"></span></div>
 <div id="res" role="status"></div>
 </div><div class="tab" id="tab"></div></div>
 </section>
@@ -60,27 +62,26 @@ table{border-collapse:collapse;width:100%;font-size:15px;text-align:center}th{fo
 #road ol{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
 #road button{width:100%;height:100%;text-align:left;padding:10px 14px;display:grid;align-content:start}#road b{font-size:18px}#road span{font-size:14px;color:var(--soft)}#road .ok{background:var(--act);color:var(--acton);border-color:var(--act)}#road .ok span{color:inherit;opacity:.85}
 </style>
-<section class="band" id="road"><h2>From one gate to a memory</h2><p style="margin-top:8px">Twelve chips, each made from the ones before. Can you also match the smallest version I know?</p><ol id="list"></ol></section>
+<section class="band" id="road"><h2 id="rh"></h2><p id="rp" style="margin-top:8px"></p><ol id="list"></ol></section>
 
 <style>
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 40px;margin-top:18px}.cols h3{margin:0 0 4px;font-size:18px}
 #nand{border-collapse:collapse;margin-top:8px;width:auto}#nand td,#nand th{padding:2px 18px;border-color:currentColor;color:inherit}
 </style>
-<section class="band"><h2>How it works</h2><div class="cols">
-<div><h3>The NAND gate</h3><p>It has two inputs. Its output is off only if both inputs are on.</p><table id="nand"><tr><th>a</th><th>b</th><th>out</th></tr><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td></tr></table></div>
-<div><h3>The board</h3><p>Select a part to add it, then drag it where you want it. Drag from pin to pin to connect them, or select one pin and then the other. Pull a wire out of its input to remove it. The switches on the left turn the inputs on and off. An input without a wire is 0.</p></div>
-<div><h3>Your own chips</h3><p>A solved chip becomes a part. It works exactly like the circuit you built, down to the last NAND. If you find a smaller version later, every chip that uses it gets smaller too.</p></div>
-<div><h3>Signals take time</h3><p>Each gate reacts one moment after its inputs change, as in real hardware. That doesn't matter for an adder. But in a circuit that remembers, a tiny gap at the wrong time can wipe the memory.</p></div>
-</div></section>
+<section class="band"><h2 id="hh"></h2><div class="cols" id="help"></div></section>
 </main>
 
 <script src="logic.js"></script>
 <script src="levels.js"></script>
+<script src="text.js"></script>
 <script>
 {
-const { Sim } = Nandemo, { levels, sandbox, check, bits, num } = NandemoLevels, $ = id => document.getElementById(id), all = [...levels, sandbox], KEY = 'nandemo';
+const { Sim } = Nandemo, { levels, sandbox, check, bits, num } = NandemoLevels, { text, friend } = NandemoText, $ = id => document.getElementById(id), all = [...levels, sandbox], KEY = 'nandemo';
 const find = id => all.find(l => l.id === id) || levels[0], copy = x => JSON.parse(JSON.stringify(x)), empty = () => ({ parts: [], wires: [] });
-let st = { cur: 'not', drafts: {}, best: {} }, lv, cir, sim, inp, past = [], sel = null, hold = null, drag = null;
+let st = { cur: 'not', drafts: {}, best: {}, lang: 'en', kids: false }, lv, cir, sim, inp, past = [], sel = null, hold = null, drag = null;
+const kidsText = Object.fromEntries(Object.entries(text).map(([l, w]) => [l, { ...w, ...w.kidsUi }]));
+const t = () => (st.kids ? kidsText : text)[st.lang], inName = n => (st.kids && friend(lv.id, n, st.lang)) || (lv.ins[n] === 'in' ? t().input : lv.ins[n]), outName = n => lv.outs[n] === 'out' ? (st.kids ? '' : t().out) : lv.outs[n];
+const title = l => l === sandbox ? t().free : st.kids ? t().story[l.id][0] : l.name;
 const chip = t => t === 'nand' ? { ins: ['', ''], outs: [''], name: 'NAND' } : { ...find(t), circuit: st.best[t]?.circuit };
 const usable = l => levels.slice(0, l === sandbox ? levels.length : levels.indexOf(l)).filter(q => st.best[q.id]);
 function clean(c, l) { // for stored circuits: only known parts, only pins that exist
@@ -97,8 +98,9 @@ function rebuild() { sim = new Sim(cir, lv.ins.length, lv.outs.length, chip); si
 const say = (t, bad) => { $('res').textContent = t; $('res').className = bad ? 'bad' : ''; };
 function open(id) {
   lv = find(id); st.cur = lv.id; $('lv').value = lv.id; past = []; sel = hold = drag = null; inp = lv.ins.map(() => 0); cir = clean(st.drafts[lv.id], lv);
-  $('name').textContent = lv.name; $('brief').textContent = lv.brief; $('hint').textContent = lv.hint ? 'Hint: ' + lv.hint : ''; $('check').hidden = lv === sandbox; $('next').hidden = !st.best[lv.id];
-  $('pal').innerHTML = '<span>Add a part:</span>' + ['nand', ...usable(lv).map(q => q.id)].map(t => `<button data-t="${t}">${chip(t).name}</button>`).join('');
+  const [brief, hint] = lv === sandbox ? [t().freeText] : st.kids ? t().story[lv.id].slice(1) : t().levels[lv.id];
+  $('name').textContent = title(lv); $('brief').textContent = brief; $('hint').textContent = hint ? t().hint + hint : ''; $('check').hidden = lv === sandbox; $('next').hidden = !st.best[lv.id];
+  $('pal').innerHTML = `<span>${t().add}</span>` + ['nand', ...usable(lv).map(q => q.id)].map(q => `<button data-t="${q}">${chip(q).name}</button>`).join('');
   rebuild();
 }
 
@@ -109,6 +111,8 @@ function pos(kind, id, n) { // where a pin is
   if (id === 'in') return [92, edgeY(lv.ins.length, n)]; if (id === 'out') return [908, edgeY(lv.outs.length, n)];
   const p = cir.parts.find(q => q.id === id), [w, h] = size(p.type), c = chip(p.type); return kind === 'out' ? [p.x + w + (p.type === 'nand' ? 12 : 0), p.y + pinY(h, c.outs.length, n)] : [p.x, p.y + pinY(h, c.ins.length, n)];
 }
+// Nando: a NAND gate with a face. His nose is the lamp.
+const nando = (y, on, k = lv.outs.length < 4 ? 1.2 : 1) => `<g transform="translate(${k > 1 ? 920 : 928} ${y - 23 * k}) scale(${k})"><path d="M5 0H22a23 23 0 0 1 0 46H5a5 5 0 0 1-5-5V5a5 5 0 0 1 5-5z" fill="#fff" stroke="#0c1440" stroke-width="3"/><circle cx="13" cy="16" r="3.5" fill="#0c1440"/><circle cx="29" cy="16" r="3.5" fill="#0c1440"/><path d="${on ? 'M10 28q11 13 22 0z' : 'M14 33h14'}" fill="${on ? '#0c1440' : 'none'}" stroke="#0c1440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${on ? '<circle cx="51" cy="23" r="16" fill="#ff3d5a" opacity=".28"/>' : ''}<circle cx="51" cy="23" r="9" fill="${on ? '#ff3d5a' : '#c3cbee'}" stroke="#0c1440" stroke-width="3"/></g>`;
 const curve = ([x, y], [u, v]) => { const d = Math.max(36, Math.abs(u - x) * 0.45); return u > x - 10 ? `M${x} ${y}C${x + d} ${y} ${u - d} ${v} ${u} ${v}` : `M${x} ${y}C${x + 90} ${y + (v > y ? 60 : -60)} ${u - 90} ${v + (v > y ? -60 : 60)} ${u} ${v}`; };
 const lit = (id, n) => sim.v[id === 'in' ? sim.pins[n] : sim.of[id]?.[n]] === 1;
 const pin = (kind, id, n, on, name) => { const [x, y] = pos(kind, id, n); return `<g class="pin ${on ? 'on' : ''} ${hold && hold.kind !== kind ? 'can' : ''}" data-k="${kind}" data-id="${id}" data-n="${n}" tabindex="0" role="button" aria-label="${name}"><circle cx="${x}" cy="${y}" r="17" fill="transparent"/><circle class="dot" cx="${x}" cy="${y}" r="8"/></g>`; };
@@ -117,27 +121,27 @@ function draw() {
   let h = cir.wires.map(w => `<path class="wire ${lit(w[0], w[1]) ? 'on' : ''}" d="${curve(pos('out', w[0], w[1]), pos('in', w[2], w[3]))}"/>`).join('');
   for (const p of cir.parts) {
     const c = chip(p.type), [w, ht] = size(p.type), nand = p.type === 'nand';
-    h += `<g class="chip ${sel === p.id ? 'sel' : ''}" data-chip="${p.id}" tabindex="0" role="button" aria-label="${c.name}. Press Delete to remove"><path class="body" transform="translate(${p.x} ${p.y})" d="${nand ? `M8 0H${w - 28}a28 28 0 0 1 0 ${ht}H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z` : `M10 0H${w - 10}a10 10 0 0 1 10 10V${ht - 10}a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V10a10 10 0 0 1 10-10z`}"/><text x="${p.x + w / 2 - (nand ? 2 : 0)}" y="${p.y + ht / 2 + 6}" text-anchor="middle" ${nand ? 'font-size="15"' : ''}>${c.name}</text>${nand ? '' : c.ins.map((q, i) => `<text class="lab" x="${p.x + 12}" y="${p.y + pinY(ht, c.ins.length, i) + 4}">${c.ins.length > 1 ? q : ''}</text>`).join('') + c.outs.map((q, i) => `<text class="lab" x="${p.x + w - 12}" y="${p.y + pinY(ht, c.outs.length, i) + 4}" text-anchor="end">${c.outs.length > 1 ? q : ''}</text>`).join('')}</g>`;
-    h += c.ins.map((q, i) => pin('in', p.id, i, high(p.id, i), `${c.name} input ${q || i + 1}`)).join('') + c.outs.map((q, i) => pin('out', p.id, i, lit(p.id, i), `${c.name} output ${q}`)).join('');
-    if (sel === p.id) h += `<g class="kill" data-kill="${p.id}" role="button" tabindex="0" aria-label="Remove ${c.name}"><circle cx="${p.x + w / 2}" cy="${p.y - 18}" r="15"/><path d="M${p.x + w / 2 - 5} ${p.y - 23}l10 10m0-10l-10 10"/></g>`;
+    h += `<g class="chip ${sel === p.id ? 'sel' : ''}" data-chip="${p.id}" tabindex="0" role="button" aria-label="${c.name}"><path class="body" transform="translate(${p.x} ${p.y})" d="${nand ? `M8 0H${w - 28}a28 28 0 0 1 0 ${ht}H8a8 8 0 0 1-8-8V8a8 8 0 0 1 8-8z` : `M10 0H${w - 10}a10 10 0 0 1 10 10V${ht - 10}a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10V10a10 10 0 0 1 10-10z`}"/><text x="${p.x + w / 2 - (nand ? 2 : 0)}" y="${p.y + ht / 2 + 6}" text-anchor="middle" ${nand ? 'font-size="15"' : ''}>${c.name}</text>${nand ? '' : c.ins.map((q, i) => `<text class="lab" x="${p.x + 12}" y="${p.y + pinY(ht, c.ins.length, i) + 4}">${c.ins.length > 1 ? q : ''}</text>`).join('') + c.outs.map((q, i) => `<text class="lab" x="${p.x + w - 12}" y="${p.y + pinY(ht, c.outs.length, i) + 4}" text-anchor="end">${c.outs.length > 1 ? q : ''}</text>`).join('')}</g>`;
+    h += c.ins.map((q, i) => pin('in', p.id, i, high(p.id, i), `${c.name}, ${t().input} ${q || i + 1}`)).join('') + c.outs.map((q, i) => pin('out', p.id, i, lit(p.id, i), `${c.name}, ${t().output} ${q}`)).join('');
+    if (sel === p.id) h += `<g class="kill" data-kill="${p.id}" role="button" tabindex="0" aria-label="${t().remove} ${c.name}"><circle cx="${p.x + w / 2}" cy="${p.y - 18}" r="15"/><path d="M${p.x + w / 2 - 5} ${p.y - 23}l10 10m0-10l-10 10"/></g>`;
   }
-  h += lv.ins.map((q, i) => { const y = edgeY(lv.ins.length, i); return `<g class="tog ${inp[i] ? 'on' : ''}" data-tog="${i}" role="switch" aria-checked="${!!inp[i]}" aria-label="Input ${q}" tabindex="0"><rect x="22" y="${y - 20}" width="46" height="40" rx="10"/><text class="val" x="45" y="${y + 6}" text-anchor="middle">${inp[i]}</text></g><path class="wire ${inp[i] ? 'on' : ''}" d="M70 ${y}H84"/><text class="lab" x="45" y="${y - 23}" font-size="13" text-anchor="middle">${q}</text>` + pin('out', 'in', i, inp[i], `Input ${q}`); }).join('');
-  h += lv.outs.map((q, i) => { const y = edgeY(lv.outs.length, i), on = high('out', i); return `<path class="wire ${on ? 'on' : ''}" d="M916 ${y}H930"/><g class="${on ? 'on' : ''}"><circle class="lamp ${on ? 'on' : ''}" cx="955" cy="${y}" r="22"/><text class="val" x="955" y="${y + 6}" text-anchor="middle">${on ? 1 : 0}</text></g><text class="lab" x="955" y="${y - 27}" text-anchor="middle">${q}</text>` + pin('in', 'out', i, on, `Output ${q}`); }).join('');
+  h += lv.ins.map((q, i) => { const y = edgeY(lv.ins.length, i); return `<g class="tog ${inp[i] ? 'on' : ''}" data-tog="${i}" role="switch" aria-checked="${!!inp[i]}" aria-label="${inName(i)}" tabindex="0"><rect x="22" y="${y - 20}" width="46" height="40" rx="10"/><text class="val" x="45" y="${y + 6}" text-anchor="middle">${inp[i]}</text></g><path class="wire ${inp[i] ? 'on' : ''}" d="M70 ${y}H84"/><text class="lab" x="45" y="${y - 23}" font-size="13" text-anchor="middle">${inName(i)}</text>` + pin('out', 'in', i, inp[i], `${t().input}: ${inName(i)}`); }).join('');
+  h += lv.outs.map((q, i) => { const y = edgeY(lv.outs.length, i), on = high('out', i); return `<path class="wire ${on ? 'on' : ''}" d="M916 ${y}H930"/>${st.kids ? nando(y, on) : `<g class="${on ? 'on' : ''}"><circle class="lamp ${on ? 'on' : ''}" cx="955" cy="${y}" r="22"/><text class="val" x="955" y="${y + 6}" text-anchor="middle">${on ? 1 : 0}</text></g>`}<text class="lab" x="955" y="${y - (st.kids && lv.outs.length < 4 ? 36 : 28)}" text-anchor="middle">${outName(i)}</text>` + pin('in', 'out', i, on, `${t().output}: ${outName(i) || 'Nando'}`); }).join('');
   if (hold?.at) { const a = pos(hold.kind, hold.id, hold.n); h += `<path class="wire ${hold.kind === 'out' && lit(hold.id, hold.n) ? 'on' : ''}" style="pointer-events:none" d="${hold.kind === 'out' ? curve(a, hold.at) : curve(hold.at, a)}"/>`; }
   const f = document.activeElement?.closest?.('#board [tabindex]'), key = f && Object.entries(f.dataset).map(([a, b]) => `[data-${a}="${b}"]`).join('');
   $('board').innerHTML = h; if (key) $('board').querySelector(key)?.focus({ preventScroll: true });
-  $('cost').textContent = lv === sandbox ? `${sim.gates.length} NANDs` : `${sim.gates.length} NANDs. Smallest I know: ${lv.par}`; $('undo').disabled = !past.length;
-  if (!sim.stable) say('This circuit never comes to rest: a signal is running in circles.', true); else if ($('res').textContent.startsWith('This circuit never')) say('');
+  $('cost').textContent = st.kids ? t().kidsCost(sim.gates.length) : t().cost(sim.gates.length, lv.par); $('undo').disabled = !past.length;
+  const loop = st.kids ? t().kidsLoop : t().loop; if (!sim.stable) say(loop, true); else if ($('res').textContent === loop) say('');
 }
 function flick(i) { inp[i] = 1 - inp[i]; sim.set(inp); draw(); table(); }
 
 // ---- truth table: tried on a copy, so the board stays as it is
 function table() {
-  const t = $('tab');
-  if (lv.memory) { t.innerHTML = '<h3>This one remembers</h3><p>A table isn\'t enough here, because the output also depends on what happened before. Try it with the switches. The check goes through a whole sequence of steps.</p>'; return; }
-  if (lv.ins.length > 3) { const a = inp.slice(0, 4), b = inp.slice(4), o = sim.read(); t.innerHTML = lv === sandbox ? '<h3>Free board</h3><p>Eight switches, eight lamps, and all the chips you have solved.</p>' : `<h3>As numbers</h3><p id="sum">${num(a)} + ${num(b)} = ${num(o)}</p><p>There are 256 possible sums. The check tries them all.</p>`; return; }
-  const s = new Sim(cir, lv.ins.length, lv.outs.length, chip), n = 1 << lv.ins.length;
-  t.innerHTML = `<h3>Truth table</h3><p>Select a row to set the switches.</p><table><tr>${lv.ins.map(q => `<th>${q}</th>`).join('')}${lv.outs.map(q => `<th>${lv.outs.length > 1 ? 'goal ' + q : 'goal'}</th>`).join('')}${lv.outs.map(q => `<th>${lv.outs.length > 1 ? 'yours ' + q : 'yours'}</th>`).join('')}</tr>${Array.from({ length: n }, (_, c) => { const i = bits(c, lv.ins.length), w = lv.want(i), g = s.set(i); return `<tr class="${i.every((b, k) => b === inp[k]) ? 'now' : ''}">${i.map((b, k) => `<td>${k ? b : `<button data-row="${c}" aria-label="Set inputs to ${i.join(' ')}">${b}</button>`}</td>`).join('')}${w.map(b => `<td class="w">${b}</td>`).join('')}${g.map((b, k) => `<td class="${b === w[k] && s.stable ? 'yes' : 'no'}">${s.stable ? b : '?'}</td>`).join('')}</tr>`; }).join('')}</table>`;
+  const box = $('tab'), w = t(), card = ([h, p]) => { box.innerHTML = `<h3>${h}</h3><p>${p}</p>`; };
+  if (lv === sandbox) return card(w.board); if (lv.memory) return card(st.kids ? w.kidsMem : w.mem);
+  if (lv.id === 'add4') { box.innerHTML = `<h3>${w.sums[0]}</h3><p id="sum">${num(inp.slice(0, 4))} + ${num(inp.slice(4))} = ${num(sim.read())}</p>${st.kids ? '' : `<p>${w.sums[1]}</p>`}`; return; }
+  const s = new Sim(cir, lv.ins.length, lv.outs.length, chip), n = 1 << lv.ins.length, bit = b => st.kids ? `<i class="${b ? 'on' : ''}"></i>` : b, many = lv.outs.length > 1, head = x => lv.outs.map(q => `<th>${x}${many ? ' ' + q : ''}</th>`).join('');
+  box.innerHTML = `<h3>${st.kids ? w.kidsTable : w.table}</h3><p>${st.kids ? w.kidsRow : w.row}</p><table><tr>${lv.ins.map((_, k) => `<th>${inName(k)}</th>`).join('')}${head(st.kids ? w.kidsGoal : w.goal)}${head(st.kids ? w.kidsYours : w.yours)}</tr>${Array.from({ length: n }, (_, c) => { const i = bits(c, lv.ins.length), want = lv.want(i), g = s.set(i); return `<tr class="${i.every((b, k) => b === inp[k]) ? 'now' : ''}">${i.map((b, k) => `<td>${k ? bit(b) : `<button data-row="${c}" aria-label="${i.map((x, q) => inName(q) + ' ' + x).join(', ')}">${bit(b)}</button>`}</td>`).join('')}${want.map(b => `<td class="w">${bit(b)}</td>`).join('')}${g.map((b, k) => `<td class="${b === want[k] && s.stable ? 'yes' : 'no'}">${s.stable ? bit(b) : '?'}</td>`).join('')}</tr>`; }).join('')}</table>`;
 }
 $('tab').onclick = e => { const r = e.target.closest('tr')?.querySelector('[data-row]'); if (r) { inp = bits(+r.dataset.row, lv.ins.length); sim.set(inp); draw(); table(); } };
 
@@ -190,23 +194,47 @@ $('pal').onclick = e => {
 };
 $('undo').onclick = () => { if (past.length) { cir = JSON.parse(past.pop()); sel = null; rebuild(); } };
 $('wipe').onclick = () => { if (cir.parts.length || cir.wires.length) { mark(); cir = empty(); sel = null; rebuild(); } };
+function explain(r) {
+  const w = t(), names = (f, v) => v.map((b, k) => `${f(k)} = ${b}`).join(', ');
+  const on = v => v.map((b, k) => b ? inName(k) : '').filter(Boolean).join(' + ');
+  if (st.kids && lv.memory) return r.stable ? w.kidsStep(r.before && on(r.before), on(r.at), r.want[0]) : w.kidsLoop;
+  if (st.kids) return !r.stable ? w.kidsLoop : lv.outs.length > 1 ? w.kidsMany : w.kidsWrong(r.want[0]);
+  const a = !r.stable ? w.rest(names(inName, r.at)) : lv.id === 'add4' ? w.sum(num(r.at.slice(0, 4)), num(r.at.slice(4)), num(r.want), num(r.got)) : w.wrong(names(inName, r.at), names(k => outName(k), r.want), names(k => outName(k), r.got));
+  return (r.step ? w.step(r.step, lv.steps.length) : '') + a + (r.before ? w.before(names(inName, r.before)) : '');
+}
 $('check').onclick = () => {
-  const r = check(lv, cir, chip); if (!r.ok) { say(r.text, true); if (!lv.memory) { inp = [...r.at]; sim.set(inp); draw(); table(); $('res').textContent = r.text; } return; }
+  const r = check(lv, cir, chip); if (!r.ok) { const m = explain(r); if (!lv.memory) { inp = [...r.at]; sim.set(inp); draw(); table(); } say(m, true); return; }
   const old = st.best[lv.id]; if (!old || r.nands <= old.nands) st.best[lv.id] = { nands: r.nands, circuit: copy(cir) };
   save(); list(); $('next').hidden = false;
-  say(`Solved with ${r.nands} NAND${r.nands === 1 ? '' : 's'}. ` + (r.nands < lv.par ? 'That is smaller than the best one I know!' : r.nands === lv.par ? 'That is the smallest one I know.' : `The smallest one I know has ${lv.par}.`));
+  say(st.kids ? t().kidsSolved(r.nands, lv.par) : t().solved(r.nands, lv.par));
 };
 $('next').onclick = () => { open((all[all.indexOf(lv) + 1] || sandbox).id); $('top').scrollIntoView(); };
-$('lv').onchange = e => open(e.target.value); $('lv').innerHTML = all.map((l, i) => `<option value="${l.id}">${l === sandbox ? '' : i + 1 + '. '}${l.name}</option>`).join('');
+$('lv').onchange = e => open(e.target.value);
 const count = id => new Sim(st.best[id].circuit, find(id).ins.length, find(id).outs.length, chip).gates.length;
-const list = () => { $('list').innerHTML = all.map((l, i) => `<li><button data-l="${l.id}" class="${st.best[l.id] ? 'ok' : ''}"><b>${l === sandbox ? '' : i + 1 + '. '}${l.name}</b><span>${l === sandbox ? 'Build what you like' : st.best[l.id] ? `Solved with ${count(l.id)}, smallest known ${l.par}` : 'Not solved yet'}</span></button></li>`).join(''); };
+const list = () => { $('list').innerHTML = all.map((l, i) => `<li><button data-l="${l.id}" class="${st.best[l.id] ? 'ok' : ''}"><b>${l === sandbox ? '' : i + 1 + '. '}${title(l)}</b><span>${l === sandbox ? t().any : st.best[l.id] ? (st.kids ? t().kidsDone : t().done(count(l.id), l.par)) : st.kids ? t().kidsOpen : t().open}</span></button></li>`).join(''); };
 $('list').onclick = e => { const b = e.target.closest('[data-l]'); if (b) { open(b.dataset.l); $('top').scrollIntoView(); } };
+
+// ---- language and kids' mode. #kids, #ja or #kids-ja in the address opens the page that way
+function speak() {
+  const w = t(), k = st.kids; document.documentElement.lang = st.lang; document.body.classList.toggle('kid', k);
+  for (const [id, x] of [['tag', k ? w.kidsTag : w.tag], ['undo', w.undo], ['wipe', w.clear], ['next', w.next], ['kids', w.kids], ['check', k ? w.kidsCheck : w.check], ['rh', (k ? w.kidsRoad : w.road)[0]], ['rp', (k ? w.kidsRoad : w.road)[1]], ['hh', w.how]]) $(id).textContent = x;
+  $('kids').setAttribute('aria-pressed', k); $('lang').value = st.lang; $('lv').setAttribute('aria-label', w.level);
+  $('lv').innerHTML = all.map((l, i) => `<option value="${l.id}">${l === sandbox ? '' : i + 1 + '. '}${title(l)}</option>`).join('');
+  const dot = b => k ? `<i class="${b ? 'on' : ''}"></i>` : +b;
+  $('help').innerHTML = (k ? w.kidsHelp : w.help).map(([h, p], i) => `<div><h3>${h}</h3><p>${p}</p>${i ? '' : `<table id="nand"><tr><th>a</th><th>b</th><th>${w.out}</th></tr>${[0, 1, 2, 3].map(n => `<tr><td>${dot(n >> 1)}</td><td>${dot(n & 1)}</td><td>${dot(n < 3)}</td></tr>`).join('')}</table>`}</div>`).join('');
+  list(); const keep = inp, id = lv?.id; open(st.cur); if (id === lv.id && keep) { inp = keep; sim.set(inp); draw(); table(); }
+}
+$('kids').onclick = () => { st.kids = !st.kids; speak(); };
+$('lang').onchange = e => { st.lang = e.target.value; speak(); };
+const address = () => { const m = /^#(kids)?-?(en|de|ja)?$/.exec(location.hash); if (!m || (!m[1] && !m[2])) return false; st.kids = !!m[1]; if (m[2]) st.lang = m[2]; return true; };
+addEventListener('hashchange', () => { if (address()) speak(); });
 
 function start(data) {
   let d = data && data.st; if (!d) try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
-  if (d) { st = { cur: d.cur || 'not', drafts: d.drafts || {}, best: {} }; // in order, so that a chip only ever contains chips that still work
+  if (d) { st = { cur: d.cur || 'not', drafts: d.drafts || {}, best: {}, lang: text[d.lang] ? d.lang : 'en', kids: !!d.kids }; // in order, so that a chip only ever contains chips that still work
     for (const l of levels) if (d.best?.[l.id]) { const c = clean(d.best[l.id].circuit, l), r = check(l, c, chip); if (r.ok) st.best[l.id] = { nands: r.nands, circuit: c }; } }
-  list(); open(st.cur);
+  if (!d || !text[d.lang]) st.lang = ['de', 'ja'].find(l => (navigator.language || '').startsWith(l)) || 'en';
+  address(); speak();
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ st }));
